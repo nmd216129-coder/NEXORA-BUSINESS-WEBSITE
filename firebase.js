@@ -15,7 +15,7 @@ import {
 
 // NEXORA Firebase Configuration
 const firebaseConfig = {
-  apiKey: "AIzaSyAjYGwVfgEAe-wYGwAsa3wwN3_V09FDRXk",
+  apiKey: "AIzaSyAjYGvWfgEAe-wYGwAsa3wwN3_V09FDRXk",
   authDomain: "nexora-fb9ed.firebaseapp.com",
   projectId: "nexora-fb9ed",
   storageBucket: "nexora-fb9ed.firebasestorage.app",
