@@ -13,7 +13,7 @@ service cloud.firestore {
 
     function admin() {
       return signedIn()
-        && request.auth.token.get('admin', false) == true;
+        && request.auth.token.get('email', '') == 'nmd228340@gmail.com';
     }
 
     function validProfile(userId) {
@@ -64,11 +64,54 @@ service cloud.firestore {
         && d.createdAt == request.time;
     }
 
+    function validContact() {
+      let d = request.resource.data;
+      return d.keys().hasAll(['name', 'email', 'message', 'status', 'createdAt'])
+        && d.keys().hasOnly(['name', 'email', 'phone', 'message', 'status', 'createdAt'])
+        && d.name is string
+        && d.name.size() > 0
+        && d.name.size() <= 100
+        && d.email is string
+        && d.email.size() <= 254
+        && d.email.matches('.+@.+[.].+')
+        && (!('phone' in d) || (d.phone is string && d.phone.size() <= 20))
+        && d.message is string
+        && d.message.size() > 0
+        && d.message.size() <= 2000
+        && d.status == 'New'
+        && d.createdAt == request.time;
+    }
+
+    function validEmployee() {
+      let d = request.resource.data;
+      return d.keys().hasAll(['name', 'email', 'position', 'status'])
+        && d.keys().hasOnly(['name', 'email', 'phone', 'position',
+                             'department', 'status', 'joinDate', 'createdAt'])
+        && d.name is string
+        && d.name.size() > 0
+        && d.name.size() <= 100
+        && d.email is string
+        && d.position is string
+        && d.position.size() <= 100
+        && d.status in ['Active', 'On Leave', 'Inactive'];
+    }
+
+    function validMessage(chatId) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['uid', 'sender', 'text', 'createdAt'])
+        && d.keys().hasAll(['uid', 'sender', 'text', 'createdAt'])
+        && d.uid == request.auth.uid
+        && d.text is string
+        && d.text.size() > 0
+        && d.text.size() <= 1000
+        && d.createdAt == request.time
+        && ((owner(chatId) && d.sender == 'user')
+            || (admin() && d.sender == 'admin'));
+    }
+
     match /users/{userId} {
       allow read: if owner(userId) || admin();
-
       allow create: if owner(userId) && validProfile(userId);
-
       allow update: if (owner(userId) || admin())
         && request.resource.data.diff(resource.data).affectedKeys()
              .hasOnly(['fullName', 'phone'])
@@ -78,23 +121,47 @@ service cloud.firestore {
         && request.resource.data.phone is string
         && request.resource.data.phone.size() > 0
         && request.resource.data.phone.size() <= 20;
-
       allow delete: if false;
     }
 
     match /bookings/{bookingId} {
       allow read: if admin()
         || (signedIn() && resource.data.uid == request.auth.uid);
-
       allow create: if signedIn() && validBooking();
-
       allow update: if admin()
         && request.resource.data.diff(resource.data).affectedKeys()
              .hasOnly(['status'])
         && request.resource.data.status in
              ['Pending', 'Approved', 'Rejected', 'Cancelled'];
-
       allow delete: if false;
+    }
+
+    match /contacts/{contactId} {
+      allow create: if validContact();
+      allow read, delete: if admin();
+      allow update: if admin()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status'])
+        && request.resource.data.status in ['New', 'Read', 'Replied'];
+    }
+
+    match /employees/{employeeId} {
+      allow read, delete: if admin();
+      allow create, update: if admin() && validEmployee();
+    }
+
+    match /chats/{chatId} {
+      allow read: if owner(chatId) || admin();
+      allow create, update: if (owner(chatId) || admin())
+        && request.resource.data.keys().hasOnly(
+             ['uid', 'userName', 'lastMessage', 'updatedAt']);
+      allow delete: if false;
+
+      match /messages/{messageId} {
+        allow read: if owner(chatId) || admin();
+        allow create: if validMessage(chatId);
+        allow update, delete: if false;
+      }
     }
 
     match /{document=**} {
