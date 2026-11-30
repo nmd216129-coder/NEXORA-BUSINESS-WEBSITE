@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>NEXORA Live Chat</title>
+<style>
+:root{--navy:#1b2b4b;--gold:#c8a86a;--bg:#f6f7fa;--ink:#121c2d;--mute:#6b7487;--line:#e3e6ee;--card:#fff}
+*{box-sizing:border-box;margin:0;font-family:Inter,system-ui,Arial,sans-serif}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);display:flex;flex-direction:column}
+header{background:var(--navy);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:14px 18px}
+.logo{font-weight:800;letter-spacing:.2em}.logo b{color:var(--gold)}
+header a{color:#fff;font-size:.8rem;text-decoration:none;margin-left:14px;opacity:.85}
+#gate{padding:60px 18px;text-align:center;color:var(--mute)}
+#app{display:none;flex:1;min-height:0;max-width:980px;width:100%;margin:0 auto;padding:14px;gap:12px}
+#app.on{display:flex}
+#threads{width:280px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:auto;display:none}
+#threads h3{padding:14px 16px;font-size:.9rem;border-bottom:1px solid var(--line)}
+.th{padding:12px 16px;border-bottom:1px solid var(--line);cursor:pointer}
+.th.on{background:#eef1f8}.th b{font-size:.9rem}.th div{font-size:.78rem;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+#conv{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+#convHead{padding:14px 16px;border-bottom:1px solid var(--line);font-weight:700;display:flex;align-items:center;gap:10px}
+#back{display:none;border:0;background:none;font-size:1.2rem;cursor:pointer}
+#box{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:8px;background:#fafbfd}
+.b{max-width:78%;padding:9px 13px;border-radius:14px;font-size:.92rem;line-height:1.45;word-break:break-word;white-space:pre-wrap;background:#fff;border:1px solid var(--line);align-self:flex-start}
+.b.me{background:var(--navy);color:#fff;border-color:var(--navy);align-self:flex-end}
+.b small{display:block;font-size:.66rem;opacity:.6;margin-top:4px}
+.sys{text-align:center;color:var(--mute);font-size:.82rem;margin:auto}
+#form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+#text{flex:1;padding:12px 14px;border:1px solid var(--line);border-radius:22px;font-size:.92rem;background:#f9fafc;min-width:0}
+#send{background:var(--navy);color:#fff;border:0;border-radius:22px;padding:0 20px;font-weight:700;cursor:pointer}
+#send:disabled{opacity:.5}
+#err{color:#b3261e;font-size:.82rem;padding:6px 16px}
+@media(max-width:760px){
+  #app{padding:0;gap:0}
+  #threads,#conv{border-radius:0;border-left:0;border-right:0;width:100%}
+  #app.admin #conv{display:none}
+  #app.admin.open #threads{display:none}
+  #app.admin.open #conv{display:flex}
+  #app.admin.open #back{display:block}
+}
+@media(min-width:761px){#app.admin #threads{display:block}}
+@media(max-width:760px){#app.admin #threads{display:block}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">NEX<b>ORA</b> <span style="font-weight:400;letter-spacing:0;font-size:.8rem;opacity:.7">Live Chat</span></div>
+  <nav><a href="index.html">Home</a><a href="dashboard.html">Dashboard</a></nav>
+</header>
+
+<div id="gate">Loading chat…</div>
+
+<div id="app">
+  <aside id="threads"><h3>Conversations</h3><div id="threadList"></div></aside>
+  <section id="conv">
+    <div id="convHead"><button id="back" aria-label="Back">←</button><span id="convTitle">Support chat</span></div>
+    <div id="box"><p class="sys">Say hello. We usually reply within a few minutes.</p></div>
+    <p id="err"></p>
+    <form id="form" autocomplete="off">
+      <input id="text" placeholder="Type a message…" maxlength="1000" aria-label="Message">
+      <button id="send" type="submit">Send</button>
+    </form>
+  </section>
+</div>
+
+<script type="module">
+import { auth, db } from "./firebase.js";
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import {
+  collection, addDoc, setDoc, updateDoc, getDoc, doc, onSnapshot, query, orderBy, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+const ADMIN_EMAIL = "nmd228340@gmail.com"; // must match admin() in firestore.rules
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const clock = (ts) => { const d = ts && ts.toDate ? ts.toDate() : null; return d ? d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "sending…"; };
+const fail = (e) => {
+  console.error(e);
+  $("err").textContent = e.code === "permission-denied"
+    ? "Permission denied. Please log in again, and make sure the latest Firestore rules are published."
+    : (e.message || "Something went wrong.");
+};
+
+let me = null, isAdmin = false, userName = "User", chatId = null, unsubMsgs = null;
+
+onAuthStateChanged(auth, async (user) => {
+  if (!user) { location.href = "login.html"; return; }
+  me = user;
+  isAdmin = user.email === ADMIN_EMAIL;
+  $("gate").style.display = "none";
+  $("app").classList.add("on");
+  if (isAdmin) startAdmin(); else await startUser();
+});
+
+async function startUser() {
+  try {
+    const p = await getDoc(doc(db, "users", me.uid));
+    userName = (p.exists() && p.data().fullName) || me.email || "User";
+  } catch (e) { userName = me.email || "User"; }
+  open(me.uid, "Support chat");
+}
+
+function startAdmin() {
+  $("app").classList.add("admin");
+  $("convTitle").textContent = "Select a conversation";
+  $("form").style.display = "none";
+  onSnapshot(query(collection(db, "chats"), orderBy("updatedAt", "desc")), (snap) => {
+    $("threadList").innerHTML = snap.docs.length ? snap.docs.map((d) => {
+      const t = d.data();
+      return `<div class="th${d.id === chatId ? " on" : ""}" data-id="${d.id}" data-name="${esc(t.userName)}">
+        <b>${esc(t.userName || "User")}</b><div>${esc(t.lastMessage || "")}</div></div>`;
+    }).join("") : '<p class="sys" style="padding:20px">No conversations yet.</p>';
+  }, fail);
+  $("threadList").addEventListener("click", (ev) => {
+    const t = ev.target.closest(".th");
+    if (!t) return;
+    open(t.dataset.id, t.dataset.name || "User");
+    $("app").classList.add("open");
+    document.querySelectorAll(".th").forEach((x) => x.classList.toggle("on", x === t));
+  });
+  $("back").onclick = () => $("app").classList.remove("open");
+}
+
+function open(id, title) {
+  chatId = id;
+  $("convTitle").textContent = title;
+  $("form").style.display = "";
+  if (unsubMsgs) unsubMsgs();
+  unsubMsgs = onSnapshot(
+    query(collection(db, "chats", id, "messages"), orderBy("createdAt", "asc")),
+    (snap) => {
+      const box = $("box");
+      box.innerHTML = snap.docs.length ? snap.docs.map((d) => {
+        const m = d.data({ serverTimestamps: "estimate" });
+        return `<div class="b${m.uid === me.uid ? " me" : ""}">${esc(m.text)}<small>${clock(m.createdAt)}</small></div>`;
+      }).join("") : '<p class="sys">No messages yet. Say hello!</p>';
+      box.scrollTop = box.scrollHeight;
+    }, fail);
+}
+
+$("form").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const text = $("text").value.trim();
+  if (!text || !chatId) return;
+  $("err").textContent = "";
+  $("send").disabled = true;
+  try {
+    await addDoc(collection(db, "chats", chatId, "messages"), {
+      uid: me.uid,
+      sender: isAdmin ? "admin" : "user",
+      text,
+      createdAt: serverTimestamp()
+    });
+    const last = text.slice(0, 120);
+    if (isAdmin) {
+      await updateDoc(doc(db, "chats", chatId), { lastMessage: last, updatedAt: serverTimestamp() });
+    } else {
+      await setDoc(doc(db, "chats", chatId), { uid: me.uid, userName, lastMessage: last, updatedAt: serverTimestamp() }, { merge: true });
+    }
+    $("text").value = "";
+  } catch (e) { fail(e); }
+  $("send").disabled = false;
+  $("text").focus();
+});
+</script>
+</body>
+</html>
