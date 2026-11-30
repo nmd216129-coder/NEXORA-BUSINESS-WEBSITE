@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>NEXORA Admin | Employees & Messages</title>
+<style>
+:root{--navy:#1b2b4b;--gold:#c8a86a;--bg:#f6f7fa;--ink:#121c2d;--mute:#6b7487;--line:#e3e6ee;--card:#fff}
+*{box-sizing:border-box;margin:0;font-family:Inter,system-ui,Arial,sans-serif}
+body{background:var(--bg);color:var(--ink)}
+header{background:var(--navy);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:14px 18px;gap:10px;flex-wrap:wrap}
+.logo{font-weight:800;letter-spacing:.2em}.logo b{color:var(--gold)}
+header nav a,header nav button{color:#fff;font-size:.8rem;text-decoration:none;margin-left:14px;opacity:.85;background:none;border:0;cursor:pointer}
+main{max-width:980px;margin:0 auto;padding:18px}
+#gate{padding:60px 18px;text-align:center;color:var(--mute)}
+#app{display:none}
+.tabs{display:flex;gap:8px;margin-bottom:16px}
+.tabs button{flex:1;padding:12px;border:1px solid var(--line);background:var(--card);border-radius:10px;font-weight:700;cursor:pointer;color:var(--mute)}
+.tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.pill{display:inline-block;min-width:22px;padding:1px 7px;border-radius:20px;background:var(--gold);color:#fff;font-size:.72rem;margin-left:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.card h2{font-size:1.05rem;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+label{font-size:.72rem;font-weight:700;color:var(--mute);display:block;margin-bottom:4px}
+input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;font-size:.9rem;background:#f9fafc;color:var(--ink)}
+.row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.btn{background:var(--navy);color:#fff;border:0;border-radius:8px;padding:11px 20px;font-weight:700;cursor:pointer;font-size:.85rem}
+.btn.alt{background:#fff;color:var(--navy);border:1px solid var(--line)}
+.item{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;padding:14px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.grow{flex:1;min-width:0}.sub{font-size:.82rem;color:var(--mute);margin-top:3px;word-break:break-word}
+.msg{white-space:pre-wrap;margin-top:8px;font-size:.9rem;line-height:1.55;word-break:break-word}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.acts button,.acts a{padding:7px 12px;border-radius:7px;border:1px solid var(--line);background:#fff;font-size:.78rem;cursor:pointer;color:var(--ink);text-decoration:none}
+.acts .del{color:#b3261e;border-color:#f0c9c6}
+.badge{font-size:.68rem;padding:2px 9px;border-radius:20px;font-weight:700;margin-left:6px}
+.s-Active,.s-Replied{background:#e5f5ec;color:#1b7a46}.s-On\ Leave,.s-Read{background:#fff3dc;color:#9a6a00}.s-Inactive{background:#eceef3;color:#566}.s-New{background:#e6edff;color:#244aa8}
+.empty{color:var(--mute);text-align:center;padding:24px 0;font-size:.9rem}
+#err{color:#b3261e;font-size:.85rem;margin-bottom:12px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">NEX<b>ORA</b> <span style="font-weight:400;letter-spacing:0;font-size:.8rem;opacity:.7">Admin</span></div>
+  <nav><a href="dashboard.html">Dashboard</a><a href="chat.html">Chat</a><a href="meeting.html">Meeting</a><button id="logout">Logout</button></nav>
+</header>
+
+<main>
+  <div id="gate">Checking access…</div>
+
+  <div id="app">
+    <p id="err"></p>
+    <div class="tabs">
+      <button class="on" data-tab="emp">Employees <span class="pill" id="empCount">0</span></button>
+      <button data-tab="msg">Contact Messages <span class="pill" id="newCount">0</span></button>
+    </div>
+
+    <section id="tab-emp">
+      <div class="card">
+        <h2 id="formTitle">Add Employee</h2>
+        <form id="empForm">
+          <div class="grid">
+            <div><label for="eName">Full name *</label><input id="eName" maxlength="100" required></div>
+            <div><label for="eEmail">Email *</label><input id="eEmail" type="email" required></div>
+            <div><label for="ePhone">Phone</label><input id="ePhone" maxlength="20"></div>
+            <div><label for="ePosition">Position *</label><input id="ePosition" maxlength="100" required></div>
+            <div><label for="eDept">Department</label><input id="eDept" maxlength="100"></div>
+            <div><label for="eStatus">Status</label><select id="eStatus"><option>Active</option><option>On Leave</option><option>Inactive</option></select></div>
+            <div><label for="eJoin">Join date</label><input id="eJoin" type="date"></div>
+          </div>
+          <div class="row"><button class="btn" id="saveBtn" type="submit">Add Employee</button><button class="btn alt" id="cancelBtn" type="button" style="display:none">Cancel edit</button></div>
+        </form>
+      </div>
+      <div class="card">
+        <h2>Team</h2>
+        <input id="search" placeholder="Search by name, email, position or department" style="margin-bottom:8px">
+        <div id="empList"></div>
+      </div>
+    </section>
+
+    <section id="tab-msg" style="display:none">
+      <div class="card"><h2>Messages from the contact form</h2><div id="msgList"></div></div>
+    </section>
+  </div>
+</main>
+
+<script type="module">
+import { auth, db } from "./firebase.js";
+import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import {
+  collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+const ADMIN_EMAIL = "nmd228340@gmail.com"; // must match admin() in firestore.rules
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const when = (ts) => { const d = ts && ts.toDate ? ts.toDate() : null; return d ? d.toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) : "just now"; };
+const fail = (e) => {
+  console.error(e);
+  $("err").textContent = e.code === "permission-denied"
+    ? "Permission denied. Log in with the admin email and make sure the latest Firestore rules are published."
+    : (e.message || "Something went wrong.");
+};
+
+let employees = [], contacts = [], editing = null;
+
+$("logout").onclick = () => signOut(auth).then(() => (location.href = "login.html"));
+
+onAuthStateChanged(auth, (user) => {
+  if (!user) { location.href = "login.html"; return; }
+  if (user.email !== ADMIN_EMAIL) {
+    $("gate").textContent = "Access denied. This page is for the administrator only.";
+    return;
+  }
+  $("gate").style.display = "none";
+  $("app").style.display = "block";
+  start();
+});
+
+document.querySelectorAll(".tabs button").forEach((b) => {
+  b.onclick = () => {
+    document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("on", x === b));
+    $("tab-emp").style.display = b.dataset.tab === "emp" ? "" : "none";
+    $("tab-msg").style.display = b.dataset.tab === "msg" ? "" : "none";
+  };
+});
+
+function start() {
+  onSnapshot(query(collection(db, "employees"), orderBy("name")), (snap) => {
+    employees = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    renderEmployees();
+  }, fail);
+
+  onSnapshot(query(collection(db, "contacts"), orderBy("createdAt", "desc")), (snap) => {
+    contacts = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    renderMessages();
+  }, fail);
+}
+
+/* ---------- employees ---------- */
+function renderEmployees() {
+  const q = $("search").value.trim().toLowerCase();
+  const list = employees.filter((e) => !q || [e.name, e.email, e.position, e.department].join(" ").toLowerCase().includes(q));
+  $("empCount").textContent = employees.length;
+  $("empList").innerHTML = list.length ? list.map((e) => `
+    <div class="item">
+      <div class="grow">
+        <b>${esc(e.name)}</b><span class="badge s-${esc(e.status)}">${esc(e.status)}</span>
+        <div class="sub">${esc(e.position)}${e.department ? " · " + esc(e.department) : ""}</div>
+        <div class="sub">${esc(e.email)}${e.phone ? " · " + esc(e.phone) : ""}${e.joinDate ? " · Joined " + esc(e.joinDate) : ""}</div>
+      </div>
+      <div class="acts"><button data-edit="${e.id}">Edit</button><button class="del" data-del="${e.id}">Delete</button></div>
+    </div>`).join("") : '<p class="empty">No employees found.</p>';
+}
+$("search").oninput = renderEmployees;
+
+function resetForm() {
+  editing = null;
+  $("empForm").reset();
+  $("formTitle").textContent = "Add Employee";
+  $("saveBtn").textContent = "Add Employee";
+  $("cancelBtn").style.display = "none";
+}
+$("cancelBtn").onclick = resetForm;
+
+$("empForm").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  $("err").textContent = "";
+  const data = {
+    name: $("eName").value.trim(),
+    email: $("eEmail").value.trim(),
+    phone: $("ePhone").value.trim(),
+    position: $("ePosition").value.trim(),
+    department: $("eDept").value.trim(),
+    status: $("eStatus").value,
+    joinDate: $("eJoin").value
+  };
+  if (!data.name || !data.email || !data.position) return fail({ message: "Name, email and position are required." });
+  try {
+    if (editing) await updateDoc(doc(db, "employees", editing), data);
+    else await addDoc(collection(db, "employees"), { ...data, createdAt: serverTimestamp() });
+    resetForm();
+  } catch (e) { fail(e); }
+});
+
+$("empList").addEventListener("click", async (ev) => {
+  const edit = ev.target.closest("[data-edit]"), del = ev.target.closest("[data-del]");
+  if (edit) {
+    const e = employees.find((x) => x.id === edit.dataset.edit);
+    if (!e) return;
+    editing = e.id;
+    $("eName").value = e.name || ""; $("eEmail").value = e.email || ""; $("ePhone").value = e.phone || "";
+    $("ePosition").value = e.position || ""; $("eDept").value = e.department || "";
+    $("eStatus").value = e.status || "Active"; $("eJoin").value = e.joinDate || "";
+    $("formTitle").textContent = "Edit Employee";
+    $("saveBtn").textContent = "Save Changes";
+    $("cancelBtn").style.display = "";
+    scrollTo({ top: 0, behavior: "smooth" });
+  }
+  if (del && confirm("Delete this employee? This cannot be undone.")) {
+    try { await deleteDoc(doc(db, "employees", del.dataset.del)); } catch (e) { fail(e); }
+  }
+});
+
+/* ---------- contact messages ---------- */
+function renderMessages() {
+  $("newCount").textContent = contacts.filter((c) => c.status === "New").length;
+  $("msgList").innerHTML = contacts.length ? contacts.map((c) => `
+    <div class="item">
+      <div class="grow">
+        <b>${esc(c.name)}</b><span class="badge s-${esc(c.status)}">${esc(c.status)}</span>
+        <div class="sub">${esc(c.email)}${c.phone ? " · " + esc(c.phone) : ""} · ${when(c.createdAt)}</div>
+        <div class="msg">${esc(c.message)}</div>
+      </div>
+      <div class="acts" style="flex-direction:column;align-items:stretch">
+        <select data-st="${c.id}">${["New", "Read", "Replied"].map((s) => `<option${s === c.status ? " selected" : ""}>${s}</option>`).join("")}</select>
+        <a href="mailto:${esc(c.email)}?subject=Re: your message to NEXORA">Reply by email</a>
+        <button class="del" data-delmsg="${c.id}">Delete</button>
+      </div>
+    </div>`).join("") : '<p class="empty">No messages yet.</p>';
+}
+
+$("msgList").addEventListener("change", (ev) => {
+  const s = ev.target.closest("select[data-st]");
+  if (s) updateDoc(doc(db, "contacts", s.dataset.st), { status: s.value }).catch(fail);
+});
+$("msgList").addEventListener("click", (ev) => {
+  const d = ev.target.closest("[data-delmsg]");
+  if (d && confirm("Delete this message?")) deleteDoc(doc(db, "contacts", d.dataset.delmsg)).catch(fail);
+});
+</script>
+</body>
+</html>
