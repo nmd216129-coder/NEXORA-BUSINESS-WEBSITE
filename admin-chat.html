@@ -1,0 +1,793 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101b2d">
+  <meta name="description" content="NEXORA administrator live chat dashboard.">
+  <title>Admin Live Chat | NEXORA</title>
+
+  <style>
+    :root {
+      --navy:#101b2d;
+      --navy-light:#1b2d49;
+      --gold:#c9a96e;
+      --bg:#f5f7fa;
+      --white:#fff;
+      --text:#263247;
+      --muted:#7b8493;
+      --border:#e5e9ef;
+      --green:#18794e;
+      --red:#c0392b;
+    }
+
+    * { box-sizing:border-box; margin:0; padding:0; }
+
+    body {
+      font-family:Arial,Helvetica,sans-serif;
+      background:var(--bg);
+      color:var(--text);
+    }
+
+    button,textarea { font:inherit; }
+
+    .topbar {
+      min-height:70px;
+      background:var(--navy);
+      color:white;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:12px 5%;
+      gap:15px;
+    }
+
+    .logo {
+      color:white;
+      text-decoration:none;
+      font-size:23px;
+      font-weight:800;
+      letter-spacing:2px;
+    }
+
+    .logo span { color:var(--gold); }
+
+    .top-actions {
+      display:flex;
+      align-items:center;
+      gap:16px;
+    }
+
+    .top-actions a {
+      color:white;
+      text-decoration:none;
+      font-size:13px;
+    }
+
+    .logout {
+      padding:9px 13px;
+      background:transparent;
+      border:1px solid #647086;
+      color:white;
+      border-radius:6px;
+      cursor:pointer;
+    }
+
+    .page {
+      max-width:1250px;
+      margin:30px auto;
+      padding:0 18px;
+    }
+
+    .page-title {
+      margin-bottom:20px;
+    }
+
+    .page-title h1 {
+      color:var(--navy);
+      font-size:25px;
+      margin-bottom:7px;
+    }
+
+    .page-title p {
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.5;
+    }
+
+    .status {
+      display:none;
+      padding:12px 15px;
+      border-radius:7px;
+      margin-bottom:15px;
+      font-size:13px;
+      line-height:1.5;
+    }
+
+    .status.error {
+      display:block;
+      background:#fff0ee;
+      color:var(--red);
+    }
+
+    .status.success {
+      display:block;
+      background:#edf7f1;
+      color:var(--green);
+    }
+
+    .chat-layout {
+      display:grid;
+      grid-template-columns:320px minmax(0,1fr);
+      min-height:620px;
+      background:white;
+      border:1px solid var(--border);
+      border-radius:11px;
+      overflow:hidden;
+    }
+
+    .conversation-panel {
+      border-right:1px solid var(--border);
+      min-width:0;
+    }
+
+    .panel-heading {
+      padding:20px;
+      border-bottom:1px solid var(--border);
+    }
+
+    .panel-heading h2 {
+      color:var(--navy);
+      font-size:17px;
+      margin-bottom:12px;
+    }
+
+    #searchInput {
+      width:100%;
+      padding:11px;
+      border:1px solid var(--border);
+      border-radius:7px;
+      outline:none;
+      font-size:13px;
+    }
+
+    #searchInput:focus {
+      border-color:var(--gold);
+    }
+
+    .conversation-list {
+      max-height:550px;
+      overflow-y:auto;
+    }
+
+    .conversation-item {
+      display:block;
+      width:100%;
+      text-align:left;
+      padding:16px 18px;
+      background:white;
+      border:0;
+      border-bottom:1px solid var(--border);
+      cursor:pointer;
+    }
+
+    .conversation-item:hover,
+    .conversation-item.active {
+      background:#f4f6f9;
+    }
+
+    .conversation-item.active {
+      border-left:4px solid var(--gold);
+      padding-left:14px;
+    }
+
+    .conversation-item strong {
+      display:block;
+      color:var(--navy);
+      font-size:13px;
+      margin-bottom:6px;
+      overflow-wrap:anywhere;
+    }
+
+    .conversation-item span {
+      display:block;
+      color:var(--muted);
+      font-size:11px;
+      overflow-wrap:anywhere;
+    }
+
+    .chat-panel {
+      min-width:0;
+      display:flex;
+      flex-direction:column;
+    }
+
+    .chat-heading {
+      min-height:72px;
+      padding:17px 20px;
+      border-bottom:1px solid var(--border);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+    }
+
+    .chat-heading h2 {
+      color:var(--navy);
+      font-size:16px;
+      overflow-wrap:anywhere;
+    }
+
+    .chat-heading p {
+      color:var(--muted);
+      font-size:11px;
+      margin-top:5px;
+      overflow-wrap:anywhere;
+    }
+
+    .messages {
+      flex:1;
+      min-height:380px;
+      max-height:470px;
+      overflow-y:auto;
+      padding:20px;
+      background:#f8f9fb;
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+    }
+
+    .empty {
+      margin:auto;
+      color:var(--muted);
+      text-align:center;
+      font-size:13px;
+      line-height:1.7;
+      padding:20px;
+    }
+
+    .message-row {
+      max-width:82%;
+      display:flex;
+      flex-direction:column;
+      align-self:flex-start;
+    }
+
+    .message-row.mine {
+      align-self:flex-end;
+      align-items:flex-end;
+    }
+
+    .sender {
+      color:var(--muted);
+      font-size:11px;
+      margin:0 5px 5px;
+    }
+
+    .bubble {
+      padding:12px 15px;
+      border-radius:11px;
+      border:1px solid var(--border);
+      background:white;
+      color:var(--text);
+      font-size:13px;
+      line-height:1.6;
+      white-space:pre-wrap;
+      overflow-wrap:anywhere;
+    }
+
+    .mine .bubble {
+      background:var(--navy);
+      color:white;
+      border-color:var(--navy);
+    }
+
+    .time {
+      color:var(--muted);
+      font-size:10px;
+      margin:5px;
+    }
+
+    .reply-form {
+      padding:16px;
+      border-top:1px solid var(--border);
+      display:flex;
+      gap:10px;
+      align-items:flex-end;
+    }
+
+    #replyInput {
+      flex:1;
+      min-width:0;
+      min-height:45px;
+      max-height:120px;
+      resize:vertical;
+      padding:12px;
+      border:1px solid var(--border);
+      border-radius:7px;
+      outline:none;
+      font-size:13px;
+    }
+
+    #replyInput:focus { border-color:var(--gold); }
+
+    #replyButton {
+      padding:0 19px;
+      min-height:45px;
+      border:0;
+      border-radius:7px;
+      background:var(--navy);
+      color:white;
+      font-weight:700;
+      cursor:pointer;
+    }
+
+    #replyButton:disabled {
+      opacity:.5;
+      cursor:not-allowed;
+    }
+
+    .footer {
+      text-align:center;
+      color:var(--muted);
+      font-size:12px;
+      padding:20px;
+    }
+
+    @media(max-width:760px) {
+      .page { margin:18px auto; padding:0 10px; }
+
+      .chat-layout {
+        grid-template-columns:1fr;
+      }
+
+      .conversation-panel {
+        border-right:0;
+        border-bottom:1px solid var(--border);
+      }
+
+      .conversation-list {
+        max-height:190px;
+      }
+
+      .messages {
+        min-height:330px;
+        max-height:50vh;
+      }
+
+      .topbar { padding:12px 16px; }
+      .logo { font-size:20px; }
+      .top-actions { gap:10px; }
+      .top-actions a { font-size:12px; }
+    }
+
+    @media(max-width:420px) {
+      .top-actions a { display:none; }
+      .reply-form { padding:11px; }
+      #replyButton { padding:0 13px; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="topbar">
+    <a href="index.html" class="logo">NEX<span>ORA</span></a>
+
+    <div class="top-actions">
+      <a href="dashboard.html">User Dashboard</a>
+      <button class="logout" id="logoutButton" type="button">
+        Logout
+      </button>
+    </div>
+  </header>
+
+  <main class="page">
+
+    <div class="page-title">
+      <h1>Admin Live Chat</h1>
+      <p>Manage customer conversations and reply to messages.</p>
+    </div>
+
+    <div id="statusMessage" class="status" role="status"></div>
+
+    <section class="chat-layout">
+
+      <aside class="conversation-panel">
+        <div class="panel-heading">
+          <h2>Conversations</h2>
+          <input
+            type="search"
+            id="searchInput"
+            placeholder="Search user UID..."
+            aria-label="Search conversations"
+          >
+        </div>
+
+        <div class="conversation-list" id="conversationList">
+          <p class="empty">Loading conversations...</p>
+        </div>
+      </aside>
+
+      <section class="chat-panel">
+
+        <header class="chat-heading">
+          <div>
+            <h2 id="selectedTitle">Select a conversation</h2>
+            <p id="selectedUid">Choose a user from the list.</p>
+          </div>
+        </header>
+
+        <div class="messages" id="messages" aria-live="polite">
+          <p class="empty">
+            Select a conversation to view messages.
+          </p>
+        </div>
+
+        <form class="reply-form" id="replyForm">
+          <textarea
+            id="replyInput"
+            placeholder="Write your reply..."
+            maxlength="2000"
+            rows="2"
+            required
+            aria-label="Admin reply"
+            disabled
+          ></textarea>
+
+          <button id="replyButton" type="submit" disabled>
+            Reply
+          </button>
+        </form>
+
+      </section>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    © <span id="currentYear"></span> NEXORA. All rights reserved.
+  </footer>
+
+  <script type="module">
+    import { auth, db } from "./firebase.js";
+
+    import {
+      onAuthStateChanged,
+      signOut,
+      getIdTokenResult
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+    import {
+      collection,
+      doc,
+      getDocs,
+      query,
+      orderBy,
+      limit,
+      addDoc,
+      serverTimestamp,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+    const statusMessage = document.getElementById("statusMessage");
+    const conversationList = document.getElementById("conversationList");
+    const messagesElement = document.getElementById("messages");
+    const selectedTitle = document.getElementById("selectedTitle");
+    const selectedUid = document.getElementById("selectedUid");
+    const replyForm = document.getElementById("replyForm");
+    const replyInput = document.getElementById("replyInput");
+    const replyButton = document.getElementById("replyButton");
+    const searchInput = document.getElementById("searchInput");
+    const logoutButton = document.getElementById("logoutButton");
+
+    let adminUser = null;
+    let selectedUserId = null;
+    let conversations = [];
+    let unsubscribeMessages = null;
+    let sending = false;
+
+    document.getElementById("currentYear").textContent =
+      new Date().getFullYear();
+
+    function showStatus(message, type = "error") {
+      statusMessage.textContent = message;
+      statusMessage.className = "status " + type;
+    }
+
+    function clearStatus() {
+      statusMessage.textContent = "";
+      statusMessage.className = "status";
+    }
+
+    function showEmpty(container, message) {
+      container.replaceChildren();
+      const paragraph = document.createElement("p");
+      paragraph.className = "empty";
+      paragraph.textContent = message;
+      container.appendChild(paragraph);
+    }
+
+    function formatTime(timestamp) {
+      if (!timestamp || typeof timestamp.toDate !== "function") {
+        return "Time unavailable";
+      }
+
+      return timestamp.toDate().toLocaleString([], {
+        dateStyle: "medium",
+        timeStyle: "short"
+      });
+    }
+
+    async function loadConversations() {
+      showEmpty(conversationList, "Loading conversations...");
+
+      try {
+        const chatsRef = collection(db, "chats");
+        const snapshot = await getDocs(chatsRef);
+
+        conversations = snapshot.docs.map((chatDoc) => ({
+          uid: chatDoc.id
+        }));
+
+        renderConversations();
+
+      } catch (error) {
+        console.error("Conversation loading error:", error);
+
+        showStatus(
+          "Could not load conversations. Check Firestore Rules and chat documents."
+        );
+
+        showEmpty(
+          conversationList,
+          "Conversations are unavailable."
+        );
+      }
+    }
+
+    function renderConversations() {
+      const search = searchInput.value.trim().toLowerCase();
+
+      const filtered = conversations.filter((item) =>
+        item.uid.toLowerCase().includes(search)
+      );
+
+      conversationList.replaceChildren();
+
+      if (!filtered.length) {
+        showEmpty(
+          conversationList,
+          "No conversations found."
+        );
+        return;
+      }
+
+      filtered.forEach((item) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className =
+          "conversation-item" +
+          (item.uid === selectedUserId ? " active" : "");
+
+        const title = document.createElement("strong");
+        title.textContent = "User conversation";
+
+        const uid = document.createElement("span");
+        uid.textContent = item.uid;
+
+        button.append(title, uid);
+
+        button.addEventListener("click", () => {
+          openConversation(item.uid);
+        });
+
+        conversationList.appendChild(button);
+      });
+    }
+
+    function openConversation(uid) {
+      selectedUserId = uid;
+
+      selectedTitle.textContent = "User Conversation";
+      selectedUid.textContent = "User ID: " + uid;
+
+      replyInput.disabled = false;
+      replyButton.disabled = false;
+
+      renderConversations();
+
+      if (unsubscribeMessages) {
+        unsubscribeMessages();
+        unsubscribeMessages = null;
+      }
+
+      showEmpty(messagesElement, "Loading messages...");
+
+      const messagesRef = collection(
+        db,
+        "chats",
+        uid,
+        "messages"
+      );
+
+      const messagesQuery = query(
+        messagesRef,
+        orderBy("createdAt", "desc"),
+        limit(100)
+      );
+
+      unsubscribeMessages = onSnapshot(
+        messagesQuery,
+        (snapshot) => {
+          renderMessages(snapshot);
+        },
+        (error) => {
+          console.error("Message listener error:", error);
+          showStatus(
+            "Could not load this conversation. Check Firestore Rules."
+          );
+        }
+      );
+    }
+
+    function renderMessages(snapshot) {
+      messagesElement.replaceChildren();
+
+      if (snapshot.empty) {
+        showEmpty(messagesElement, "No messages in this conversation yet.");
+        return;
+      }
+
+      const messageDocs = [...snapshot.docs].reverse();
+
+      messageDocs.forEach((messageDoc) => {
+        const data = messageDoc.data();
+
+        const isMine = data.senderUid === adminUser.uid;
+
+        const row = document.createElement("div");
+        row.className = "message-row" + (isMine ? " mine" : "");
+
+        const sender = document.createElement("div");
+        sender.className = "sender";
+        sender.textContent = isMine ? "You (Admin)" : "User";
+
+        const bubble = document.createElement("div");
+        bubble.className = "bubble";
+        bubble.textContent =
+          typeof data.text === "string" ? data.text : "";
+
+        const time = document.createElement("div");
+        time.className = "time";
+        time.textContent = formatTime(data.createdAt);
+
+        row.append(sender, bubble, time);
+        messagesElement.appendChild(row);
+      });
+
+      messagesElement.scrollTop = messagesElement.scrollHeight;
+    }
+
+    replyForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      if (!adminUser || !selectedUserId || sending) {
+        return;
+      }
+
+      const message = replyInput.value.trim();
+
+      if (!message) {
+        showStatus("Please write a reply first.");
+        return;
+      }
+
+      sending = true;
+      replyButton.disabled = true;
+      replyButton.textContent = "Sending...";
+      clearStatus();
+
+      try {
+        const messagesRef = collection(
+          db,
+          "chats",
+          selectedUserId,
+          "messages"
+        );
+
+        await addDoc(messagesRef, {
+          text: message,
+          senderUid: adminUser.uid,
+          senderRole: "admin",
+          createdAt: serverTimestamp()
+        });
+
+        replyInput.value = "";
+        showStatus("Reply sent successfully.", "success");
+
+      } catch (error) {
+        console.error("Admin reply error:", error);
+
+        showStatus(
+          "Reply could not be sent. Check your Firestore Rules."
+        );
+
+      } finally {
+        sending = false;
+        replyButton.disabled = !selectedUserId;
+        replyButton.textContent = "Reply";
+      }
+    });
+
+    searchInput.addEventListener("input", renderConversations);
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        window.location.replace("login.html");
+        return;
+      }
+
+      try {
+        const tokenResult = await getIdTokenResult(user, true);
+
+        if (tokenResult.claims.admin !== true) {
+          showStatus(
+            "Access denied. This account does not have administrator permission."
+          );
+
+          showEmpty(
+            conversationList,
+            "Administrator permission required."
+          );
+
+          replyInput.disabled = true;
+          replyButton.disabled = true;
+          return;
+        }
+
+        adminUser = user;
+        clearStatus();
+        await loadConversations();
+
+      } catch (error) {
+        console.error("Admin verification error:", error);
+
+        showStatus(
+          "Administrator verification failed. Please try again."
+        );
+      }
+    });
+
+    logoutButton.addEventListener("click", async () => {
+      logoutButton.disabled = true;
+      logoutButton.textContent = "Logging out...";
+
+      try {
+        if (unsubscribeMessages) {
+          unsubscribeMessages();
+        }
+
+        await signOut(auth);
+        window.location.replace("login.html");
+
+      } catch (error) {
+        console.error("Logout error:", error);
+
+        showStatus("Logout failed. Please try again.");
+
+        logoutButton.disabled = false;
+        logoutButton.textContent = "Logout";
+      }
+    });
+
+    window.addEventListener("beforeunload", () => {
+      if (unsubscribeMessages) {
+        unsubscribeMessages();
+      }
+    });
+  </script>
+
+</body>
+</html>
