@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>NEXORA Live Meeting</title>
+<style>
+:root{--navy:#1b2b4b;--gold:#c8a86a;--bg:#f6f7fa;--ink:#121c2d;--mute:#6b7487;--line:#e3e6ee;--card:#fff}
+*{box-sizing:border-box;margin:0;font-family:Inter,system-ui,Arial,sans-serif}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);display:flex;flex-direction:column}
+header{background:var(--navy);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:14px 18px}
+.logo{font-weight:800;letter-spacing:.2em}.logo b{color:var(--gold)}
+header a{color:#fff;font-size:.8rem;text-decoration:none;margin-left:14px;opacity:.85}
+#lobby{max-width:460px;width:100%;margin:40px auto;padding:0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:0 10px 30px #1b2b4b14}
+h1{font-size:1.3rem;margin-bottom:6px}
+.sub{color:var(--mute);font-size:.88rem;line-height:1.6;margin-bottom:18px}
+label{font-size:.72rem;font-weight:700;color:var(--mute);display:block;margin:12px 0 4px}
+input{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:9px;font-size:.95rem;background:#f9fafc;color:var(--ink)}
+.btn{width:100%;margin-top:14px;background:var(--navy);color:#fff;border:0;border-radius:9px;padding:13px;font-weight:700;font-size:.9rem;cursor:pointer}
+.btn.alt{background:#fff;color:var(--navy);border:1px solid var(--navy)}
+#msg{color:#b3261e;font-size:.85rem;margin-top:12px;min-height:1.2em}
+.hint{color:var(--mute);font-size:.76rem;margin-top:14px;line-height:1.6}
+#stage{display:none;flex:1;min-height:0;flex-direction:column}
+#bar{display:flex;gap:8px;align-items:center;padding:10px 14px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}
+#bar span{font-size:.82rem;color:var(--mute);margin-right:auto}
+#bar b{color:var(--ink)}
+#bar button{padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:.8rem}
+#bar .leave{background:#d33;color:#fff;border-color:#d33;font-weight:700}
+#jitsi{flex:1;min-height:0;background:#0e0f1c}
+.note{color:#fff;padding:30px 20px;text-align:center;line-height:1.7}
+.note a{color:var(--gold)}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">NEX<b>ORA</b> <span style="font-weight:400;letter-spacing:0;font-size:.8rem;opacity:.7">Live Meeting</span></div>
+  <nav><a href="index.html">Home</a><a href="dashboard.html">Dashboard</a><a href="chat.html">Chat</a></nav>
+</header>
+
+<div id="lobby">
+  <div class="card">
+    <h1>Live Meeting</h1>
+    <p class="sub">Start a video meeting or join one with a room code. Share the invite link and anyone can join from their phone or computer.</p>
+    <label for="name">Your name</label>
+    <input id="name" maxlength="60" placeholder="Your name" autocomplete="name">
+    <button class="btn" id="start" type="button">Start a new meeting</button>
+    <label for="room">Or join with a room code</label>
+    <input id="room" maxlength="40" placeholder="e.g. k7m2x9qa" autocomplete="off">
+    <button class="btn alt" id="join" type="button">Join meeting</button>
+    <p id="msg" role="status"></p>
+    <p class="hint">Anyone who has the room code or link can enter the meeting. Do not share it publicly.</p>
+  </div>
+</div>
+
+<div id="stage">
+  <div id="bar">
+    <span>Room: <b id="code"></b></span>
+    <button id="copy" type="button">Copy invite link</button>
+    <button id="newtab" type="button">Open in new tab</button>
+    <button class="leave" id="leave" type="button">Leave</button>
+  </div>
+  <div id="jitsi"></div>
+</div>
+
+<script type="module">
+import { auth } from "./firebase.js";
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+const $ = (id) => document.getElementById(id);
+const clean = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 40);
+const rand = () => Array.from(crypto.getRandomValues(new Uint8Array(10)), (b) => "abcdefghjkmnpqrstuvwxyz23456789"[b % 31]).join("");
+let api = null, email = "", code = "";
+
+onAuthStateChanged(auth, (u) => {
+  if (!u) return;
+  email = u.email || "";
+  if (!$("name").value) $("name").value = u.displayName || (u.email ? u.email.split("@")[0] : "");
+});
+
+const params = new URLSearchParams(location.search);
+if (params.get("room")) $("room").value = clean(params.get("room"));
+
+function begin() {
+  const name = $("name").value.trim() || "Guest";
+  const roomName = "NEXORA-" + code;
+  api = new window.JitsiMeetExternalAPI("meet.jit.si", {
+    roomName,
+    parentNode: $("jitsi"),
+    width: "100%",
+    height: "100%",
+    userInfo: { displayName: name, email },
+    configOverwrite: { prejoinPageEnabled: false, disableDeepLinking: true },
+    interfaceConfigOverwrite: { MOBILE_APP_PROMO: false }
+  });
+  api.addListener("readyToClose", leave);
+}
+
+function join(c) {
+  code = clean(c);
+  if (!code) { $("msg").textContent = "Enter a room code or start a new meeting."; return; }
+  $("msg").textContent = "";
+  $("lobby").style.display = "none";
+  $("stage").style.display = "flex";
+  $("code").textContent = code;
+  history.replaceState(null, "", "?room=" + code);
+
+  if (window.JitsiMeetExternalAPI) { begin(); return; }
+  const s = document.createElement("script");
+  s.src = "https://meet.jit.si/external_api.js";
+  s.onload = begin;
+  s.onerror = () => {
+    $("jitsi").innerHTML = '<p class="note">The meeting could not load inside this page.<br>' +
+      '<a target="_blank" rel="noopener" href="https://meet.jit.si/NEXORA-' + code + '">Open the meeting in a new tab</a></p>';
+  };
+  document.head.appendChild(s);
+}
+
+function leave() {
+  if (api) { api.dispose(); api = null; }
+  $("jitsi").innerHTML = "";
+  $("stage").style.display = "none";
+  $("lobby").style.display = "";
+  history.replaceState(null, "", location.pathname);
+}
+
+$("start").onclick = () => join(rand());
+$("join").onclick = () => join($("room").value);
+$("leave").onclick = leave;
+$("newtab").onclick = () => window.open("https://meet.jit.si/NEXORA-" + code, "_blank", "noopener");
+$("copy").onclick = async () => {
+  const link = location.origin + location.pathname + "?room=" + code;
+  try { await navigator.clipboard.writeText(link); $("copy").textContent = "Copied ✓"; }
+  catch (e) { prompt("Copy this link:", link); }
+  setTimeout(() => ($("copy").textContent = "Copy invite link"), 1500);
+};
+</script>
+</body>
+</html>
