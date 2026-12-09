@@ -1,902 +1,166 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="NEXORA is a business management platform for bookings, team chat, live meetings and employee records.">
+<meta name="theme-color" content="#101b2d">
+<title>NEXORA | Business Management Platform</title>
+<style>
+:root{--navy:#101b2d;--navy2:#1b2d49;--gold:#c9a96e;--bg:#f7f8fa;--text:#263247;--muted:#6b7482;--line:#e5e9ef}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
 
-  <title>NEXORA | Business Management Platform</title>
+header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;height:68px;gap:16px}
+.logo{font-size:24px;font-weight:800;letter-spacing:3px;color:var(--navy)}
+.logo span{color:var(--gold)}
+.links{display:flex;gap:26px;font-size:14px;color:var(--muted)}
+.links a:hover{color:var(--navy)}
+.actions{display:flex;gap:10px;align-items:center}
+.btn{display:inline-block;padding:11px 18px;border-radius:7px;font-size:14px;font-weight:700;border:1px solid var(--navy);color:var(--navy);background:transparent}
+.btn:hover{background:#eef0f4}
+.btn.solid{background:var(--navy);color:#fff}
+.btn.solid:hover{background:var(--navy2)}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:var(--navy)}
+.btn.gold:hover{filter:brightness(.95)}
 
-  <meta name="description" content="NEXORA is a business platform concept designed to bring business management, communication, booking and collaboration together.">
+.hero{background:var(--navy);color:#fff;padding:78px 0}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
+.hero h1{font-size:44px;line-height:1.15;margin-bottom:18px}
+.hero p{color:#c3ccd9;font-size:17px;max-width:520px;margin-bottom:28px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.hero .btn:not(.gold){border-color:rgba(255,255,255,.35);color:#fff}
+.hero .btn:not(.gold):hover{background:rgba(255,255,255,.1)}
 
-  <meta name="keywords" content="NEXORA, Business Management, Business Platform, Online Meetings, Booking, Communication">
+.panel{background:#fff;color:var(--text);border-radius:12px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.28)}
+.panel h3{font-size:14px;color:var(--navy);margin-bottom:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line);font-size:13px}
+.row b{display:block;color:var(--navy)}
+.row small{color:var(--muted)}
+.pill{padding:5px 10px;border-radius:20px;font-size:12px;font-weight:700;white-space:nowrap}
+.pill.ok{background:#edf7f1;color:#18794e}
+.pill.wait{background:#fff7e6;color:#8a5a00}
 
-  <meta name="author" content="NEXORA">
+section{padding:70px 0}
+h2{color:var(--navy);font-size:30px;margin-bottom:10px}
+.lead{color:var(--muted);max-width:560px;margin-bottom:34px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:22px}
+.card h3{color:var(--navy);font-size:16px;margin-bottom:8px}
+.card p{color:var(--muted);font-size:14px}
+.ic{width:42px;height:42px;border-radius:8px;background:#f4efe5;display:grid;place-items:center;font-size:19px;color:var(--navy);margin-bottom:14px}
 
-  <meta name="robots" content="index, follow">
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;counter-reset:s}
+.step{padding:22px;border-left:3px solid var(--gold);background:#fff;border-radius:0 10px 10px 0}
+.step h3{color:var(--navy);font-size:16px;margin-bottom:6px}
+.step p{color:var(--muted);font-size:14px}
+.step::before{counter-increment:s;content:counter(s);display:block;color:var(--gold);font-size:26px;font-weight:800;margin-bottom:6px}
 
-  <meta property="og:title" content="NEXORA | Business Management Platform">
-  <meta property="og:description" content="A connected platform concept for modern business management and collaboration.">
-  <meta property="og:type" content="website">
+.final{background:var(--navy);color:#fff;text-align:center}
+.final h2{color:#fff}
+.final p{color:#c3ccd9;margin:0 auto 26px;max-width:480px}
+.final .cta{justify-content:center}
 
-  <meta name="theme-color" content="#101b2d">
+footer{padding:26px 0;text-align:center;font-size:13px;color:var(--muted);border-top:1px solid var(--line);background:#fff}
 
-  <link rel="stylesheet" href="style.css">
-
-  <script src="script.js" defer></script>
+@media(max-width:900px){
+.hero .wrap{grid-template-columns:1fr}
+.hero h1{font-size:34px}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.steps{grid-template-columns:1fr}
+.links{display:none}
+}
+@media(max-width:520px){
+.grid{grid-template-columns:1fr}
+.hero{padding:52px 0}
+.hero h1{font-size:29px}
+section{padding:52px 0}
+h2{font-size:25px}
+.btn{padding:10px 14px}
+}
+</style>
 </head>
-
 <body>
 
-  <!-- HEADER -->
-
-  <header class="header">
-    <div class="container nav-wrapper">
-
-      <a href="#home" class="logo" aria-label="NEXORA Home">
-        NEXORA<span>.</span>
-      </a>
-
-      <button
-        class="menu-toggle"
-        id="menuToggle"
-        type="button"
-        aria-label="Open navigation menu"
-        aria-controls="navigation"
-        aria-expanded="false"
-      >
-        ☰
-      </button>
-
-      <nav
-        class="navigation"
-        id="navigation"
-        aria-label="Main navigation"
-      >
-        <a href="#home">Home</a>
-        <a href="#about">About</a>
-        <a href="#services">Services</a>
-        <a href="#team">Team</a>
-        <a href="#pricing">Plans</a>
-        <a href="#contact">Contact</a>
-
-        <a href="login.html" class="nav-login">
-          Login
-        </a>
-
-        <a href="register.html" class="btn btn-gold">
-          Get Started
-        </a>
-      </nav>
-
+<header>
+  <div class="wrap bar">
+    <a href="index.html" class="logo">NEX<span>ORA</span></a>
+    <nav class="links" aria-label="Page sections">
+      <a href="#services">Services</a>
+      <a href="#how">How it works</a>
+      <a href="#start">Get started</a>
+    </nav>
+    <div class="actions">
+      <a href="login.html" class="btn">Log in</a>
+      <a href="register.html" class="btn solid">Create account</a>
     </div>
-  </header>
-
-
-  <!-- MAIN CONTENT -->
-
-  <main>
-
-    <!-- HERO SECTION -->
-
-    <section class="hero" id="home">
-
-      <div class="container hero-grid">
-
-        <div class="hero-content">
-
-          <span class="eyebrow">
-            BUSINESS MANAGEMENT PLATFORM
-          </span>
-
-          <h1>
-            Build Your Business.
-            <span>Connect Without Limits.</span>
-          </h1>
-
-          <p>
-            Bring your business activities into one
-            connected digital environment. Organize
-            communication, manage workflows and
-            collaborate with your team.
-          </p>
-
-          <div class="hero-actions">
-
-            <a href="register.html" class="btn btn-gold">
-              Create Account
-            </a>
-
-            <a href="#services" class="btn btn-outline">
-              Explore Platform
-            </a>
-
-          </div>
-
-          <div class="hero-note">
-            Designed for Modern Business Collaboration
-          </div>
-
-        </div>
-
-
-        <!-- DASHBOARD DESIGN PREVIEW -->
-
-        <div class="hero-visual">
-
-          <div class="dashboard-preview">
-
-            <div class="preview-header">
-              <strong>NEXORA Workspace</strong>
-              <span class="online-dot">● Preview</span>
-            </div>
-
-            <div class="preview-welcome">
-              <small>YOUR BUSINESS WORKSPACE</small>
-              <h2>Everything Connected</h2>
-            </div>
-
-            <div class="preview-stats">
-
-              <div class="stat-card">
-                <span>Management</span>
-                <strong>01</strong>
-              </div>
-
-              <div class="stat-card">
-                <span>Meetings</span>
-                <strong>02</strong>
-              </div>
-
-              <div class="stat-card">
-                <span>Communication</span>
-                <strong>03</strong>
-              </div>
-
-              <div class="stat-card">
-                <span>Bookings</span>
-                <strong>04</strong>
-              </div>
-
-            </div>
-
-            <div class="preview-footer">
-              One Platform. Connected Workflows.
-            </div>
-
-          </div>
-
-        </div>
-
-      </div>
-
-    </section>
-
-
-    <!-- TRUST SECTION -->
-
-    <section class="trust-section">
-
-      <div class="container">
-
-        <p>
-          ONE CONNECTED ENVIRONMENT FOR YOUR BUSINESS
-        </p>
-
-      </div>
-
-    </section>
-
-
-    <!-- ABOUT SECTION -->
-
-    <section class="section about-section" id="about">
-
-      <div class="container about-grid">
-
-        <div class="section-heading">
-
-          <span class="eyebrow">
-            ABOUT NEXORA
-          </span>
-
-          <h2>
-            Smarter Business.
-            <span>Better Connections.</span>
-          </h2>
-
-          <p>
-            NEXORA is designed to bring important
-            business activities together through
-            a unified digital experience.
-
-            Our platform concept focuses on
-            organization, communication and
-            collaboration.
-          </p>
-
-          <a href="#services" class="text-link">
-            Discover the Platform →
-          </a>
-
-        </div>
-
-
-        <div class="about-card">
-
-          <div class="about-icon">
-            N
-          </div>
-
-          <h3>
-            Everything Connected
-          </h3>
-
-          <p>
-            A structured digital workspace
-            designed to support modern
-            business operations.
-          </p>
-
-        </div>
-
-      </div>
-
-    </section>
-
-
-    <!-- SERVICES SECTION -->
-
-    <section
-      class="section services-section"
-      id="services"
-    >
-
-      <div class="container">
-
-        <div class="center-heading">
-
-          <span class="eyebrow">
-            PLATFORM FEATURES
-          </span>
-
-          <h2>
-            Powerful Tools for
-            <span>Your Business</span>
-          </h2>
-
-          <p>
-            Explore the core modules planned
-            for the NEXORA platform.
-          </p>
-
-        </div>
-
-
-        <div class="services-grid">
-
-          <article class="service-card">
-
-            <div class="service-icon">
-              01
-            </div>
-
-            <h3>
-              Business Management
-            </h3>
-
-            <p>
-              Organize business activities
-              through a centralized workspace.
-            </p>
-
-          </article>
-
-
-          <article class="service-card">
-
-            <div class="service-icon">
-              02
-            </div>
-
-            <h3>
-              Live Meetings
-            </h3>
-
-            <p>
-              A planned video meeting module
-              for team and client collaboration.
-            </p>
-
-          </article>
-
-
-          <article class="service-card">
-
-            <div class="service-icon">
-              03
-            </div>
-
-            <h3>
-              Live Communication
-            </h3>
-
-            <p>
-              A planned messaging system
-              for communication between users.
-            </p>
-
-          </article>
-
-
-          <article class="service-card">
-
-            <div class="service-icon">
-              04
-            </div>
-
-            <h3>
-              Smart Booking
-            </h3>
-
-            <p>
-              A planned appointment system
-              for scheduling and requests.
-            </p>
-
-          </article>
-
-
-          <article class="service-card">
-
-            <div class="service-icon">
-              05
-            </div>
-
-            <h3>
-              User Accounts
-            </h3>
-
-            <p>
-              Account registration and
-              personal profile management.
-            </p>
-
-            <a href="register.html">
-              Create Account →
-            </a>
-
-          </article>
-
-
-          <article class="service-card">
-
-            <div class="service-icon">
-              06
-            </div>
-
-            <h3>
-              Administration
-            </h3>
-
-            <p>
-              A planned administration area
-              for managing platform activities.
-            </p>
-
-          </article>
-
-        </div>
-
-      </div>
-
-    </section>
-
-
-    <!-- HOW IT WORKS -->
-
-    <section class="section how-section">
-
-      <div class="container">
-
-        <div class="center-heading">
-
-          <span class="eyebrow">
-            HOW IT WORKS
-          </span>
-
-          <h2>
-            Get Started in Three Steps
-          </h2>
-
-          <p>
-            A simple path to your NEXORA workspace.
-          </p>
-
-        </div>
-
-
-        <div class="steps-grid">
-
-          <div class="step-card">
-
-            <span>01</span>
-
-            <h3>
-              Create an Account
-            </h3>
-
-            <p>
-              Register your account to begin.
-            </p>
-
-          </div>
-
-
-          <div class="step-card">
-
-            <span>02</span>
-
-            <h3>
-              Set Up Your Workspace
-            </h3>
-
-            <p>
-              Organize your profile and
-              business information.
-            </p>
-
-          </div>
-
-
-          <div class="step-card">
-
-            <span>03</span>
-
-            <h3>
-              Collaborate
-            </h3>
-
-            <p>
-              Use the available platform
-              features as they become active.
-            </p>
-
-          </div>
-
-        </div>
-
-      </div>
-
-    </section>
-
-
-    <!-- TEAM SECTION -->
-
-    <section class="section team-section" id="team">
-
-      <div class="container">
-
-        <div class="center-heading">
-
-          <span class="eyebrow">
-            OUR PEOPLE
-          </span>
-
-          <h2>
-            Built Around Collaboration
-          </h2>
-
-          <p>
-            A platform concept focused on
-            connecting people and businesses.
-          </p>
-
-        </div>
-
-
-        <div class="team-grid">
-
-          <article class="team-card">
-
-            <div class="team-avatar">
-              B
-            </div>
-
-            <h3>
-              Business Owners
-            </h3>
-
-            <p>
-              Organize business activities
-              and manage their workspace.
-            </p>
-
-          </article>
-
-
-          <article class="team-card">
-
-            <div class="team-avatar">
-              T
-            </div>
-
-            <h3>
-              Teams
-            </h3>
-
-            <p>
-              Collaborate and communicate
-              through connected workflows.
-            </p>
-
-          </article>
-
-
-          <article class="team-card">
-
-            <div class="team-avatar">
-              C
-            </div>
-
-            <h3>
-              Clients
-            </h3>
-
-            <p>
-              Connect with businesses
-              through planned platform services.
-            </p>
-
-          </article>
-
-        </div>
-
-      </div>
-
-    </section>
-
-
-    <!-- PRICING SECTION -->
-
-    <section
-      class="section pricing-section"
-      id="pricing"
-    >
-
-      <div class="container">
-
-        <div class="center-heading">
-
-          <span class="eyebrow">
-            PLATFORM PLANS
-          </span>
-
-          <h2>
-            Flexible Business Solutions
-          </h2>
-
-          <p>
-            Example plan structures for
-            different business requirements.
-          </p>
-
-        </div>
-
-
-        <div class="pricing-grid">
-
-
-          <article class="price-card">
-
-            <h3>
-              Starter
-            </h3>
-
-            <p>
-              For individuals and small teams.
-            </p>
-
-            <h2>
-              Basic
-            </h2>
-
-            <ul>
-              <li>Account Access</li>
-              <li>Personal Profile</li>
-              <li>Basic Workspace</li>
-            </ul>
-
-            <a
-              href="register.html"
-              class="btn btn-outline"
-            >
-              Get Started
-            </a>
-
-          </article>
-
-
-          <article class="price-card featured">
-
-            <span class="popular-label">
-              POPULAR
-            </span>
-
-            <h3>
-              Professional
-            </h3>
-
-            <p>
-              For growing businesses.
-            </p>
-
-            <h2>
-              Pro
-            </h2>
-
-            <ul>
-              <li>Starter Features</li>
-              <li>Team Collaboration</li>
-              <li>Business Workspace</li>
-              <li>Advanced Tools</li>
-            </ul>
-
-            <a
-              href="register.html"
-              class="btn btn-gold"
-            >
-              Get Started
-            </a>
-
-          </article>
-
-
-          <article class="price-card">
-
-            <h3>
-              Enterprise
-            </h3>
-
-            <p>
-              For larger organizations.
-            </p>
-
-            <h2>
-              Custom
-            </h2>
-
-            <ul>
-              <li>Organization Setup</li>
-              <li>Team Management</li>
-              <li>Custom Requirements</li>
-            </ul>
-
-            <a
-              href="#contact"
-              class="btn btn-outline"
-            >
-              Contact Us
-            </a>
-
-          </article>
-
-
-        </div>
-
-      </div>
-
-    </section>
-
-
-    <!-- CALL TO ACTION -->
-
-    <section class="booking-cta">
-
-      <div class="container cta-content">
-
-        <span class="eyebrow">
-          LET'S CONNECT
-        </span>
-
-        <h2>
-          Ready to Move Your Business Forward?
-        </h2>
-
-        <p>
-          Create your account and explore
-          the NEXORA business platform.
-        </p>
-
-        <a
-          href="register.html"
-          class="btn btn-gold"
-        >
-          Get Started
-        </a>
-
-      </div>
-
-    </section>
-
-
-    <!-- CONTACT SECTION -->
-
-    <section
-      class="section contact-section"
-      id="contact"
-    >
-
-      <div class="container contact-grid">
-
-
-        <div>
-
-          <span class="eyebrow">
-            CONTACT US
-          </span>
-
-          <h2>
-            Let's Talk About
-            <span>Your Business</span>
-          </h2>
-
-          <p>
-            Have a question or want to discuss
-            your business requirements?
-            Send us a message.
-          </p>
-
-        </div>
-
-
-        <form
-          class="contact-form"
-          id="contactForm"
-        >
-
-          <label for="contactName">
-            Your Name
-          </label>
-
-          <input
-            type="text"
-            id="contactName"
-            name="name"
-            placeholder="Enter your name"
-            autocomplete="name"
-            maxlength="80"
-            required
-          >
-
-
-          <label for="contactEmail">
-            Email Address
-          </label>
-
-          <input
-            type="email"
-            id="contactEmail"
-            name="email"
-            placeholder="Enter your email"
-            autocomplete="email"
-            required
-          >
-
-
-          <label for="contactMessage">
-            Message
-          </label>
-
-          <textarea
-            id="contactMessage"
-            name="message"
-            rows="5"
-            maxlength="3000"
-            placeholder="Write your message..."
-            required
-          ></textarea>
-
-
-          <button
-            type="submit"
-            class="btn btn-gold"
-          >
-            Send Message
-          </button>
-
-
-          <p
-            id="contactStatus"
-            aria-live="polite"
-          ></p>
-
-        </form>
-
-      </div>
-
-    </section>
-
-  </main>
-
-
-  <!-- FOOTER -->
-
-  <footer class="footer">
-
-    <div class="container footer-grid">
-
-
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="wrap">
       <div>
-
-        <a
-          href="#home"
-          class="logo footer-logo"
-        >
-          NEXORA<span>.</span>
-        </a>
-
-        <p>
-          Connecting businesses.
-          Empowering people.
-          Building better futures.
-        </p>
-
+        <h1>Bookings, team chat and meetings in one place.</h1>
+        <p>NEXORA helps your business take appointment requests, talk with your team, start video meetings and keep employee records organized.</p>
+        <div class="cta">
+          <a href="register.html" class="btn gold">Create free account</a>
+          <a href="login.html" class="btn">Log in</a>
+        </div>
       </div>
 
-
-      <div>
-
-        <h3>
-          Quick Links
-        </h3>
-
-        <a href="#home">Home</a>
-        <a href="#about">About</a>
-        <a href="#services">Services</a>
-        <a href="#contact">Contact</a>
-
+      <div class="panel" aria-label="Example of the booking list">
+        <h3>Today's bookings</h3>
+        <div class="row"><div><b>Consultation</b><small>10:00 AM</small></div><span class="pill ok">Confirmed</span></div>
+        <div class="row"><div><b>Site visit</b><small>1:30 PM</small></div><span class="pill wait">Pending</span></div>
+        <div class="row"><div><b>Follow-up call</b><small>4:00 PM</small></div><span class="pill ok">Confirmed</span></div>
       </div>
-
-
-      <div>
-
-        <h3>
-          Platform
-        </h3>
-
-        <a href="login.html">Login</a>
-        <a href="register.html">Register</a>
-        <a href="#services">Platform Features</a>
-
-      </div>
-
-
-      <div>
-
-        <h3>
-          Account
-        </h3>
-
-        <a href="login.html">Sign In</a>
-        <a href="register.html">Create Account</a>
-
-      </div>
-
-
     </div>
+  </div>
 
-
-    <div class="footer-bottom">
-
-      <p>
-        © <span id="currentYear">2026</span>
-        NEXORA. All Rights Reserved.
-      </p>
-
+  <section id="services">
+    <div class="wrap">
+      <h2>Everything your daily work needs</h2>
+      <p class="lead">Four tools that work together, available as soon as you sign in.</p>
+      <div class="grid">
+        <div class="card"><div class="ic">&#9635;</div><h3>Booking</h3><p>Customers send a request with a date and time. You confirm or cancel it.</p></div>
+        <div class="card"><div class="ic">&#9636;</div><h3>Team chat</h3><p>Send messages to your team in real time without leaving the platform.</p></div>
+        <div class="card"><div class="ic">&#9719;</div><h3>Live meetings</h3><p>Start a private video meeting with one click and share the link.</p></div>
+        <div class="card"><div class="ic">&#9689;</div><h3>Employee records</h3><p>Keep names, roles and contact details in one list that only admins can see.</p></div>
+      </div>
     </div>
+  </section>
 
-  </footer>
+  <section id="how" style="background:#fff">
+    <div class="wrap">
+      <h2>Start in three steps</h2>
+      <p class="lead">No setup call needed.</p>
+      <div class="steps">
+        <div class="step"><h3>Create your account</h3><p>Sign up with your email. Verify it from the message we send.</p></div>
+        <div class="step"><h3>Open your dashboard</h3><p>See your profile and every tool from one screen.</p></div>
+        <div class="step"><h3>Book, chat or meet</h3><p>Pick a tool and get to work.</p></div>
+      </div>
+    </div>
+  </section>
 
+  <section class="final" id="start">
+    <div class="wrap">
+      <h2>Ready to organize your business?</h2>
+      <p>Create your NEXORA account and open your dashboard today.</p>
+      <div class="cta">
+        <a href="register.html" class="btn gold">Create account</a>
+        <a href="login.html" class="btn" style="border-color:rgba(255,255,255,.35);color:#fff">Log in</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>&copy; <span id="y"></span> NEXORA. All rights reserved.</footer>
+<script>document.getElementById("y").textContent=new Date().getFullYear();</script>
 </body>
 </html>
