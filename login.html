@@ -1,457 +1,171 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <title>Login | NEXORA</title>
-  <meta name="description" content="Login to your NEXORA business management account.">
-
-  <style>
-    :root {
-      --navy: #101b2d;
-      --gold: #c9a96e;
-      --bg: #f7f8fa;
-      --white: #ffffff;
-      --text: #263247;
-      --muted: #7b8493;
-      --border: #e4e8ee;
-      --danger: #c0392b;
-      --success: #18794e;
-    }
-
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    body {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      background: var(--bg);
-      font-family: Arial, Helvetica, sans-serif;
-      color: var(--text);
-    }
-
-    .login-wrapper {
-      width: 100%;
-      max-width: 440px;
-    }
-
-    .brand {
-      text-align: center;
-      margin-bottom: 28px;
-    }
-
-    .brand a {
-      color: var(--navy);
-      text-decoration: none;
-      font-size: 32px;
-      font-weight: 800;
-      letter-spacing: 3px;
-    }
-
-    .brand span {
-      color: var(--gold);
-    }
-
-    .brand p {
-      color: var(--muted);
-      font-size: 14px;
-      margin-top: 9px;
-    }
-
-    .login-card {
-      background: var(--white);
-      padding: 38px 32px;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      box-shadow: 0 12px 40px rgba(16, 27, 45, 0.07);
-    }
-
-    .login-card h1 {
-      color: var(--navy);
-      font-size: 27px;
-      margin-bottom: 9px;
-    }
-
-    .subtitle {
-      color: var(--muted);
-      font-size: 14px;
-      line-height: 1.6;
-      margin-bottom: 28px;
-    }
-
-    .form-group {
-      margin-bottom: 20px;
-    }
-
-    .form-group label {
-      display: block;
-      font-size: 14px;
-      font-weight: 600;
-      margin-bottom: 9px;
-      color: var(--navy);
-    }
-
-    .form-group input {
-      width: 100%;
-      height: 48px;
-      padding: 0 14px;
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      outline: none;
-      font-size: 15px;
-      background: #fff;
-    }
-
-    .form-group input:focus {
-      border-color: var(--gold);
-      box-shadow: 0 0 0 3px rgba(201, 169, 110, 0.13);
-    }
-
-    .password-wrapper {
-      position: relative;
-    }
-
-    .password-wrapper input {
-      padding-right: 65px;
-    }
-
-    .toggle-password {
-      position: absolute;
-      right: 12px;
-      top: 50%;
-      transform: translateY(-50%);
-      border: none;
-      background: transparent;
-      color: var(--navy);
-      cursor: pointer;
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    .form-options {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin: 4px 0 24px;
-      font-size: 13px;
-    }
-
-    .remember {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      color: var(--muted);
-    }
-
-    .remember input {
-      accent-color: var(--navy);
-    }
-
-    .forgot-link,
-    .register-link,
-    .home-link {
-      color: var(--navy);
-      text-decoration: none;
-      font-weight: 600;
-    }
-
-    .forgot-link:hover,
-    .register-link:hover,
-    .home-link:hover {
-      color: var(--gold);
-    }
-
-    .login-button {
-      width: 100%;
-      height: 49px;
-      border: none;
-      border-radius: 7px;
-      background: var(--navy);
-      color: white;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-
-    .login-button:hover {
-      background: #1b2d49;
-    }
-
-    .login-button:disabled {
-      opacity: 0.65;
-      cursor: not-allowed;
-    }
-
-    .status-message {
-      display: none;
-      margin-top: 17px;
-      padding: 12px;
-      border-radius: 6px;
-      font-size: 13px;
-      line-height: 1.5;
-      overflow-wrap: anywhere;
-    }
-
-    .status-message.success {
-      display: block;
-      color: var(--success);
-      background: #eaf7ef;
-    }
-
-    .status-message.error {
-      display: block;
-      color: var(--danger);
-      background: #fff0ee;
-    }
-
-    .register-text {
-      text-align: center;
-      color: var(--muted);
-      font-size: 14px;
-      margin-top: 25px;
-    }
-
-    .register-text a {
-      margin-left: 4px;
-    }
-
-    .home-link-wrapper {
-      text-align: center;
-      margin-top: 24px;
-      font-size: 13px;
-    }
-
-    .footer-text {
-      text-align: center;
-      color: var(--muted);
-      font-size: 12px;
-      margin-top: 25px;
-    }
-
-    @media (max-width: 480px) {
-      body {
-        padding: 16px;
-      }
-
-      .login-card {
-        padding: 30px 22px;
-      }
-
-      .login-card h1 {
-        font-size: 24px;
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101b2d">
+<title>Login | NEXORA</title>
+<style>
+:root{--navy:#101b2d;--gold:#c9a96e;--bg:#f7f8fa;--text:#263247;--muted:#6b7482;--line:#dfe4ec;--green:#18794e;--red:#c0392b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:grid;place-items:center;padding:20px}
+a{color:var(--navy);font-weight:700;text-decoration:none}
+a:hover{color:var(--gold)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wrap{width:100%;max-width:400px}
+.brand{text-align:center;margin-bottom:22px}
+.logo{font-size:30px;font-weight:800;letter-spacing:3px;color:var(--navy)}
+.logo span{color:var(--gold)}
+.brand p{color:var(--muted);font-size:13px;margin-top:6px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:28px;box-shadow:0 10px 30px rgba(16,27,45,.06)}
+h1{color:var(--navy);font-size:22px;margin-bottom:6px}
+.sub{color:var(--muted);font-size:13px;margin-bottom:22px}
+label{display:block;font-size:13px;font-weight:700;color:var(--navy);margin-bottom:7px}
+.field{margin-bottom:16px}
+input[type=email],input[type=password],input[type=text]{width:100%;padding:13px;border:1px solid var(--line);border-radius:7px;font:inherit;font-size:14px;background:#fff;color:var(--text)}
+input:focus{border-color:var(--gold);outline:none}
+.pw{position:relative}
+.pw input{padding-right:64px}
+.toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--navy);font-size:12px;font-weight:700;cursor:pointer;padding:8px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px;font-size:13px}
+.row label{display:flex;align-items:center;gap:8px;margin:0;font-weight:400;color:var(--muted)}
+.link-btn{border:0;background:none;color:var(--navy);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.link-btn:hover{color:var(--gold)}
+.submit{width:100%;padding:14px;border:0;border-radius:7px;background:var(--navy);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.submit:hover{background:#1b2d49}
+.submit:disabled{opacity:.6;cursor:wait}
+.msg{margin-top:16px;padding:11px 13px;border-radius:6px;font-size:13px;line-height:1.5}
+.msg.error{background:#fff0ee;color:var(--red)}
+.msg.success{background:#edf7f1;color:var(--green)}
+.foot{text-align:center;margin-top:18px;font-size:13px;color:var(--muted)}
+.back{display:block;text-align:center;margin-top:18px;font-size:13px}
+</style>
 </head>
-
 <body>
+<div class="wrap">
+  <div class="brand">
+    <div class="logo">NEX<span>ORA</span></div>
+    <p>Business management platform</p>
+  </div>
 
-  <main class="login-wrapper">
+  <div class="card">
+    <h1>Welcome back</h1>
+    <p class="sub">Log in to your NEXORA account.</p>
 
-    <div class="brand">
-      <a href="index.html">NEX<span>ORA</span></a>
-      <p>Business Management Platform</p>
-    </div>
-
-    <section class="login-card">
-
-      <h1>Welcome Back</h1>
-      <p class="subtitle">Login to access your NEXORA account.</p>
-
-      <form id="loginForm">
-
-        <div class="form-group">
-          <label for="email">Email Address</label>
-          <input
-            type="email"
-            id="email"
-            name="email"
-            placeholder="Enter your email"
-            autocomplete="email"
-            required
-          >
+    <form id="loginForm" novalidate>
+      <div class="field">
+        <label for="email">Email address</label>
+        <input type="email" id="email" autocomplete="email" required>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="pw">
+          <input type="password" id="password" autocomplete="current-password" required>
+          <button type="button" class="toggle" id="toggle" aria-label="Show password">Show</button>
         </div>
+      </div>
+      <div class="row">
+        <label><input type="checkbox" id="remember" checked> Remember me</label>
+        <button type="button" class="link-btn" id="forgot">Forgot password?</button>
+      </div>
+      <button type="submit" class="submit" id="submit">Log in</button>
+      <div id="msg" class="msg" role="status" hidden></div>
+    </form>
 
-        <div class="form-group">
-          <label for="password">Password</label>
+    <p class="foot">No account yet? <a href="register.html">Create account</a></p>
+  </div>
+  <a class="back" href="index.html">Back to home</a>
+</div>
 
-          <div class="password-wrapper">
-            <input
-              type="password"
-              id="password"
-              name="password"
-              placeholder="Enter your password"
-              autocomplete="current-password"
-              required
-            >
+<script type="module">
+import { auth } from "./firebase.js";
+import {
+  signInWithEmailAndPassword, onAuthStateChanged, sendPasswordResetEmail,
+  setPersistence, browserLocalPersistence, browserSessionPersistence
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
-            <button
-              type="button"
-              class="toggle-password"
-              id="togglePassword"
-              aria-label="Show password"
-            >
-              SHOW
-            </button>
-          </div>
-        </div>
+const $ = (id) => document.getElementById(id);
+const msg = $("msg");
+let redirecting = false;
 
-        <div class="form-options">
-          <label class="remember">
-            <input type="checkbox" id="rememberMe" checked>
-            Remember me
-          </label>
-        </div>
+function say(text, type = "error") {
+  msg.className = "msg " + type;
+  msg.textContent = text;
+  msg.hidden = false;
+}
 
-        <button type="submit" class="login-button" id="loginButton">
-          Login to Account
-        </button>
+function friendly(err) {
+  switch (err && err.code) {
+    case "auth/invalid-credential":
+    case "auth/wrong-password":
+    case "auth/user-not-found": return "Email or password is incorrect.";
+    case "auth/invalid-email": return "Enter a valid email address.";
+    case "auth/too-many-requests": return "Too many attempts. Wait a few minutes or reset your password.";
+    case "auth/network-request-failed": return "No internet connection. Check your network and try again.";
+    case "auth/user-disabled": return "This account has been disabled. Contact support.";
+    default: return "Something went wrong. Please try again.";
+  }
+}
 
-        <div
-          id="statusMessage"
-          class="status-message"
-          role="status"
-          aria-live="polite"
-        ></div>
+function goDashboard() {
+  if (redirecting) return;
+  redirecting = true;
+  window.location.replace("dashboard.html");
+}
 
-      </form>
+// Already signed in: skip the form.
+onAuthStateChanged(auth, (user) => { if (user) goDashboard(); });
 
-      <p class="register-text">
-        Don't have an account?
-        <a href="register.html" class="register-link">Create Account</a>
-      </p>
+$("toggle").addEventListener("click", () => {
+  const input = $("password");
+  const show = input.type === "password";
+  input.type = show ? "text" : "password";
+  $("toggle").textContent = show ? "Hide" : "Show";
+  $("toggle").setAttribute("aria-label", show ? "Hide password" : "Show password");
+});
 
-    </section>
+$("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const email = $("email").value.trim();
+  const password = $("password").value;
 
-    <div class="home-link-wrapper">
-      <a href="index.html" class="home-link">← Back to Home</a>
-    </div>
+  if (!email || !password) {
+    say("Enter your email and password.");
+    return;
+  }
 
-    <p class="footer-text">
-      © <span id="currentYear"></span> NEXORA. All rights reserved.
-    </p>
+  const btn = $("submit");
+  btn.disabled = true;
+  btn.textContent = "Logging in...";
+  msg.hidden = true;
 
-  </main>
+  try {
+    await setPersistence(auth, $("remember").checked ? browserLocalPersistence : browserSessionPersistence);
+    await signInWithEmailAndPassword(auth, email, password);
+    say("Login successful. Opening your dashboard...", "success");
+    goDashboard();
+  } catch (err) {
+    console.error("Login error:", err);
+    say(friendly(err));
+    btn.disabled = false;
+    btn.textContent = "Log in";
+  }
+});
 
-  <script type="module">
-    import { auth } from "./firebase.js";
-
-    import {
-      signInWithEmailAndPassword,
-      setPersistence,
-      browserLocalPersistence,
-      browserSessionPersistence
-    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-
-    const loginForm = document.getElementById("loginForm");
-    const emailInput = document.getElementById("email");
-    const passwordInput = document.getElementById("password");
-    const rememberMe = document.getElementById("rememberMe");
-    const loginButton = document.getElementById("loginButton");
-    const statusMessage = document.getElementById("statusMessage");
-    const togglePassword = document.getElementById("togglePassword");
-
-    document.getElementById("currentYear").textContent =
-      new Date().getFullYear();
-
-    function showMessage(message, type) {
-      statusMessage.textContent = message;
-      statusMessage.className = "status-message " + type;
-    }
-
-    togglePassword.addEventListener("click", () => {
-      const isPassword = passwordInput.type === "password";
-
-      passwordInput.type = isPassword ? "text" : "password";
-      togglePassword.textContent = isPassword ? "HIDE" : "SHOW";
-      togglePassword.setAttribute(
-        "aria-label",
-        isPassword ? "Hide password" : "Show password"
-      );
-    });
-
-    loginForm.addEventListener("submit", async (event) => {
-      event.preventDefault();
-
-      const email = emailInput.value.trim();
-      const password = passwordInput.value;
-
-      if (!email || !password) {
-        showMessage("Please enter your email and password.", "error");
-        return;
-      }
-
-      loginButton.disabled = true;
-      loginButton.textContent = "Logging in...";
-
-      try {
-        const persistence = rememberMe.checked
-          ? browserLocalPersistence
-          : browserSessionPersistence;
-
-        await setPersistence(auth, persistence);
-
-        const userCredential = await signInWithEmailAndPassword(
-          auth,
-          email,
-          password
-        );
-
-        showMessage(
-          "Login successful. Your account is signed in.",
-          "success"
-          window.location.href = "dashboard.html";
-        );
-
-        console.log("Logged in user UID:", userCredential.user.uid);
-
-        // Dashboard redirect will be added after dashboard.html is created.
-
-      } catch (error) {
-        let message = "Login failed. Please try again.";
-
-        switch (error.code) {
-          case "auth/invalid-email":
-            message = "Please enter a valid email address.";
-            break;
-
-          case "auth/invalid-credential":
-          case "auth/wrong-password":
-          case "auth/user-not-found":
-            message = "Incorrect email or password.";
-            break;
-
-          case "auth/user-disabled":
-            message = "This account has been disabled.";
-            break;
-
-          case "auth/too-many-requests":
-            message = "Too many attempts. Please try again later.";
-            break;
-
-          case "auth/network-request-failed":
-            message = "Network error. Please check your internet connection.";
-            break;
-        }
-
-        showMessage(message, "error");
-
-      } finally {
-        loginButton.disabled = false;
-        loginButton.textContent = "Login to Account";
-      }
-    });
-  </script>
-
+$("forgot").addEventListener("click", async () => {
+  const email = $("email").value.trim();
+  if (!email) {
+    say("Enter your email above, then select Forgot password.");
+    return;
+  }
+  try {
+    await sendPasswordResetEmail(auth, email);
+    say("If an account exists for " + email + ", a reset link has been sent. Check your inbox and spam folder.", "success");
+  } catch (err) {
+    console.error("Reset error:", err);
+    say(friendly(err));
+  }
+});
+</script>
 </body>
 </html>
