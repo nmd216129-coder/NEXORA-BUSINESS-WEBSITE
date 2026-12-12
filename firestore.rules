@@ -1,3 +1,4 @@
+rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -10,6 +11,7 @@ service cloud.firestore {
         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
 
+    // Profiles: a user can read and edit their own profile but can never change their own role.
     match /users/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
       allow create: if signedIn() && request.auth.uid == uid
@@ -19,16 +21,29 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Bookings: a user creates and reads their own; only admins change or delete.
     match /bookings/{id} {
       allow create: if signedIn() && request.resource.data.userId == request.auth.uid;
       allow read: if signedIn() && (resource.data.userId == request.auth.uid || isAdmin());
       allow update, delete: if isAdmin();
     }
 
+    // Employees: admins only.
     match /employees/{id} {
       allow read, write: if isAdmin();
     }
 
+    // Contact form: anyone can send one message with exactly these fields; only admins read or delete.
+    match /contactMessages/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['name', 'email', 'message', 'createdAt'])
+                    && request.resource.data.name is string && request.resource.data.name.size() <= 80
+                    && request.resource.data.email is string && request.resource.data.email.size() <= 120
+                    && request.resource.data.message is string && request.resource.data.message.size() <= 1000;
+      allow read, delete: if isAdmin();
+      allow update: if false;
+    }
+
+    // Support chat: each user has one private thread. Only that user and admins can read or write it.
     match /supportChats/{uid} {
       allow read, write: if signedIn() && (request.auth.uid == uid || isAdmin());
 
