@@ -83,6 +83,17 @@ section{padding:52px 0}
 h2{font-size:25px}
 .btn{padding:10px 14px}
 }
+.contact{max-width:520px;margin:0 auto}
+.contact label{display:block;font-size:13px;font-weight:700;color:var(--navy);margin-bottom:6px}
+.contact .f{margin-bottom:14px}
+.contact input,.contact textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:7px;font:inherit;font-size:14px;color:var(--text);background:#fff}
+.contact textarea{min-height:110px;resize:vertical}
+.contact input:focus,.contact textarea:focus{border-color:var(--gold);outline:none}
+.contact button{width:100%;padding:13px;border:0;border-radius:7px;background:var(--navy);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.contact button:disabled{opacity:.6;cursor:wait}
+.cmsg{margin-top:14px;padding:11px 13px;border-radius:6px;font-size:13px}
+.cmsg.error{background:#fff0ee;color:#c0392b}
+.cmsg.success{background:#edf7f1;color:#18794e}
 </style>
 </head>
 <body>
@@ -93,6 +104,7 @@ h2{font-size:25px}
     <nav class="links" aria-label="Page sections">
       <a href="#services">Services</a>
       <a href="#how">How it works</a>
+      <a href="#contact">Contact</a>
       <a href="#start">Get started</a>
     </nav>
     <div class="actions">
@@ -148,6 +160,20 @@ h2{font-size:25px}
     </div>
   </section>
 
+  <section id="contact">
+    <div class="wrap">
+      <h2 style="text-align:center">Contact us</h2>
+      <p class="lead" style="margin-left:auto;margin-right:auto;text-align:center">Send us a message and we will reply by email.</p>
+      <form class="contact" id="contactForm" novalidate>
+        <div class="f"><label for="cName">Your name</label><input id="cName" maxlength="80" autocomplete="name"></div>
+        <div class="f"><label for="cEmail">Email</label><input id="cEmail" type="email" maxlength="120" autocomplete="email"></div>
+        <div class="f"><label for="cText">Message</label><textarea id="cText" maxlength="1000"></textarea></div>
+        <button type="submit" id="cBtn">Send message</button>
+        <div id="cMsg" class="cmsg" role="status" hidden></div>
+      </form>
+    </div>
+  </section>
+
   <section class="final" id="start">
     <div class="wrap">
       <h2>Ready to organize your business?</h2>
@@ -162,5 +188,29 @@ h2{font-size:25px}
 
 <footer>&copy; <span id="y"></span> NEXORA. All rights reserved.</footer>
 <script>document.getElementById("y").textContent=new Date().getFullYear();</script>
+<script type="module">
+import { db } from "./firebase.js";
+import { collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+const $ = (id) => document.getElementById(id);
+function say(t, type) { $("cMsg").className = "cmsg " + type; $("cMsg").textContent = t; $("cMsg").hidden = false; }
+
+$("contactForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const name = $("cName").value.trim(), email = $("cEmail").value.trim(), message = $("cText").value.trim();
+  if (!name || !email || !message) { say("Fill in your name, email and message.", "error"); return; }
+  if (!/^\S+@\S+\.\S+$/.test(email)) { say("Enter a valid email address.", "error"); return; }
+  $("cBtn").disabled = true;
+  try {
+    await addDoc(collection(db, "contactMessages"), { name, email, message, createdAt: serverTimestamp() });
+    $("contactForm").reset();
+    say("Thank you. Your message was sent.", "success");
+  } catch (err) {
+    console.error("Contact error:", err);
+    say("Your message could not be sent. Please try again later.", "error");
+  }
+  $("cBtn").disabled = false;
+});
+</script>
 </body>
 </html>
