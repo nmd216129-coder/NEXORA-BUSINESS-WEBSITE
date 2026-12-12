@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101b2d">
+<title>Admin Dashboard | NEXORA</title>
+<style>
+:root{--navy:#101b2d;--navy2:#1b2d49;--gold:#c9a96e;--bg:#f7f8fa;--text:#263247;--muted:#6b7482;--line:#e5e9ef;--green:#18794e;--red:#c0392b;--amber:#8a5a00}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text)}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+.top{background:var(--navy);color:#fff}
+.top .in{max-width:1100px;margin:0 auto;padding:0 20px;height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{font-size:22px;font-weight:800;letter-spacing:3px}
+.logo span{color:var(--gold)}
+.nav{display:flex;gap:18px;font-size:14px;color:#d4dbe5;flex-wrap:wrap;justify-content:flex-end}
+.nav a:hover{color:var(--gold)}
+.state{padding:70px 20px;text-align:center;color:var(--muted)}
+.page{max-width:1100px;margin:0 auto;padding:26px 20px 50px}
+h1{color:var(--navy);font-size:26px;margin-bottom:4px}
+.sub{color:var(--muted);font-size:14px;margin-bottom:22px}
+.stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:24px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px}
+.stat p{font-size:12px;color:var(--muted);margin-bottom:8px}
+.stat h3{font-size:24px;color:var(--navy)}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:22px}
+.card h2{color:var(--navy);font-size:18px;margin-bottom:14px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.fl{padding:8px 14px;border:1px solid var(--line);border-radius:20px;background:#fff;color:var(--muted);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.fl.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.msg{margin-bottom:14px;padding:11px 13px;border-radius:6px;font-size:13px;line-height:1.5;background:#fff0ee;color:var(--red)}
+.row{padding:15px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:14px;align-items:flex-start}
+.row:first-of-type{border-top:0;padding-top:0}
+.row b{display:block;color:var(--navy);font-size:15px;overflow-wrap:anywhere}
+.row small{display:block;color:var(--muted);font-size:13px;margin-top:3px;overflow-wrap:anywhere}
+.acts{display:flex;flex-direction:column;gap:6px;align-items:flex-end;flex:none}
+.pill{padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700}
+.pill.pending{background:#fff7e6;color:var(--amber)}
+.pill.confirmed{background:#edf7f1;color:var(--green)}
+.pill.cancelled{background:#fff0ee;color:var(--red)}
+.btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.sm{padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--navy);font:inherit;font-size:12px;cursor:pointer}
+.sm:hover{border-color:var(--gold)}
+.sm:disabled{opacity:.5;cursor:wait}
+.sm.ok{color:var(--green)}
+.sm.no,.sm.del{color:var(--red)}
+.empty{color:var(--muted);font-size:14px}
+@media(max-width:900px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.row{flex-direction:column}.acts,.btns{align-items:flex-start;justify-content:flex-start}}
+</style>
+</head>
+<body>
+<div class="top"><div class="in">
+  <a href="dashboard.html" class="logo">NEX<span>ORA</span></a>
+  <nav class="nav" aria-label="Admin links">
+    <a href="employees.html">Employees and messages</a>
+    <a href="admin-chat.html">Support inbox</a>
+    <a href="dashboard.html">Dashboard</a>
+  </nav>
+</div></div>
+
+<div id="state" class="state">Checking your access...</div>
+
+<div id="page" class="page" hidden>
+  <h1>Admin dashboard</h1>
+  <p class="sub">Manage all bookings and see your platform at a glance.</p>
+
+  <div class="stats">
+    <div class="stat"><p>Total bookings</p><h3 id="sTotal">0</h3></div>
+    <div class="stat"><p>Pending</p><h3 id="sPending">0</h3></div>
+    <div class="stat"><p>Confirmed</p><h3 id="sConfirmed">0</h3></div>
+    <div class="stat"><p>Users</p><h3 id="sUsers">-</h3></div>
+    <div class="stat"><p>Employees</p><h3 id="sEmp">-</h3></div>
+    <div class="stat"><p>Contact messages</p><h3 id="sMsg">-</h3></div>
+  </div>
+
+  <section class="card">
+    <h2>Bookings</h2>
+    <div id="err" class="msg" role="status" hidden></div>
+    <div class="filters" id="filters">
+      <button type="button" class="fl on" data-f="all">All</button>
+      <button type="button" class="fl" data-f="pending">Pending</button>
+      <button type="button" class="fl" data-f="confirmed">Confirmed</button>
+      <button type="button" class="fl" data-f="cancelled">Cancelled</button>
+    </div>
+    <div id="list"><p class="empty">Loading bookings...</p></div>
+  </section>
+</div>
+
+<script type="module">
+import { auth, db } from "./firebase.js";
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import { collection, doc, getDoc, updateDoc, deleteDoc, onSnapshot }
+  from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+const $ = (id) => document.getElementById(id);
+let bookings = [], filter = "all";
+
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+function showErr(t) { $("err").textContent = t; $("err").hidden = !t; }
+function fail(err, what) {
+  console.error(what, err);
+  showErr(err && err.code === "permission-denied"
+    ? "Permission denied. Make sure your account role is admin and the latest Firestore rules are published."
+    : what + " failed (" + ((err && err.code) || "unknown error") + ").");
+}
+const statusOf = (b) => ["pending", "confirmed", "cancelled"].includes(b.status) ? b.status : "pending";
+
+function render() {
+  $("sTotal").textContent = bookings.length;
+  $("sPending").textContent = bookings.filter((b) => statusOf(b) === "pending").length;
+  $("sConfirmed").textContent = bookings.filter((b) => statusOf(b) === "confirmed").length;
+
+  const shown = bookings.filter((b) => filter === "all" || statusOf(b) === filter);
+  const box = $("list"); box.textContent = "";
+  if (!shown.length) { box.appendChild(el("p", "empty", "No bookings in this view.")); return; }
+
+  shown.forEach((b) => {
+    const st = statusOf(b);
+    const row = el("div", "row"), info = el("div");
+    info.append(
+      el("b", "", b.service || "Booking"),
+      el("small", "", (b.date || "") + (b.time ? " at " + b.time : "")),
+      el("small", "", b.userEmail || b.userId || "")
+    );
+    if (b.notes) info.appendChild(el("small", "", "Notes: " + b.notes));
+
+    const acts = el("div", "acts");
+    acts.appendChild(el("span", "pill " + st, st.charAt(0).toUpperCase() + st.slice(1)));
+    const btns = el("div", "btns");
+
+    const mk = (label, cls, fn) => {
+      const x = el("button", "sm " + cls, label); x.type = "button";
+      x.addEventListener("click", async () => { x.disabled = true; showErr(""); await fn(); x.disabled = false; });
+      btns.appendChild(x);
+    };
+    const setStatus = (s) => async () => {
+      try { await updateDoc(doc(db, "bookings", b.id), { status: s }); } catch (err) { fail(err, "Updating the booking"); }
+    };
+    if (st !== "confirmed") mk("Confirm", "ok", setStatus("confirmed"));
+    if (st !== "cancelled") mk("Cancel", "no", setStatus("cancelled"));
+    if (st !== "pending") mk("Set pending", "", setStatus("pending"));
+    mk("Delete", "del", async () => {
+      if (!confirm("Delete this booking permanently?")) return;
+      try { await deleteDoc(doc(db, "bookings", b.id)); } catch (err) { fail(err, "Deleting the booking"); }
+    });
+
+    acts.appendChild(btns);
+    row.append(info, acts);
+    box.appendChild(row);
+  });
+}
+
+$("filters").addEventListener("click", (e) => {
+  const f = e.target && e.target.getAttribute && e.target.getAttribute("data-f");
+  if (!f) return;
+  filter = f;
+  document.querySelectorAll(".fl").forEach((x) => x.classList.toggle("on", x.getAttribute("data-f") === f));
+  render();
+});
+
+function count(name, id) {
+  onSnapshot(collection(db, name), (s) => { $(id).textContent = s.size; }, (e) => { console.warn(name, e); $(id).textContent = "-"; });
+}
+
+onAuthStateChanged(auth, async (u) => {
+  if (!u) { location.replace("login.html"); return; }
+  try {
+    const s = await getDoc(doc(db, "users", u.uid));
+    if (!s.exists() || s.data().role !== "admin") {
+      $("state").textContent = "This page is for admin accounts only. Redirecting...";
+      setTimeout(() => location.replace("dashboard.html"), 1500);
+      return;
+    }
+  } catch (err) {
+    console.error(err);
+    $("state").textContent = "Could not verify your access. Check your internet connection and Firestore rules.";
+    return;
+  }
+  $("state").hidden = true; $("page").hidden = false;
+
+  onSnapshot(collection(db, "bookings"), (snap) => {
+    showErr("");
+    bookings = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    bookings.sort((a, b) => ((b.createdAt && b.createdAt.seconds) || 9e12) - ((a.createdAt && a.createdAt.seconds) || 9e12));
+    render();
+  }, (err) => fail(err, "Loading bookings"));
+
+  count("users", "sUsers");
+  count("employees", "sEmp");
+  count("contactMessages", "sMsg");
+});
+</script>
+</body>
+</html>
