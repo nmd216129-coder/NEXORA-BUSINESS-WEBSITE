@@ -11,7 +11,6 @@ service cloud.firestore {
         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
 
-    // Profiles: a user can read and edit their own profile but can never change their own role.
     match /users/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
       allow create: if signedIn() && request.auth.uid == uid
@@ -21,23 +20,28 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // Bookings: a user creates and reads their own; only admins change or delete.
     match /bookings/{id} {
       allow create: if signedIn() && request.resource.data.userId == request.auth.uid;
       allow read: if signedIn() && (resource.data.userId == request.auth.uid || isAdmin());
       allow update, delete: if isAdmin();
     }
 
-    // Employees: admins only.
     match /employees/{id} {
       allow read, write: if isAdmin();
     }
 
-    // Chat: any signed-in user can read and send; messages cannot be edited or deleted.
-    match /messages/{id} {
-      allow read: if signedIn();
-      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
-      allow update, delete: if false;
+    match /supportChats/{uid} {
+      allow read, write: if signedIn() && (request.auth.uid == uid || isAdmin());
+
+      match /messages/{id} {
+        allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+        allow create: if signedIn() && (
+          (request.auth.uid == uid && request.resource.data.sender == 'user'
+            && request.resource.data.senderUid == request.auth.uid) ||
+          (isAdmin() && request.resource.data.sender == 'admin')
+        );
+        allow update, delete: if false;
+      }
     }
   }
 }
